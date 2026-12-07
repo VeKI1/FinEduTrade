@@ -1,0 +1,7 @@
+node_modules/
+platforma/dist/
+.DS_Store
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*

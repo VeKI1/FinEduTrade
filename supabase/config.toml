@@ -1,0 +1,11 @@
+# Minimalna konfiguracija za Supabase CLI (deploy Edge funkcija).
+project_id = "finedutrade"
+
+[functions.ai-chat]
+verify_jwt = true
+[functions.index-lesson]
+verify_jwt = true
+[functions.video-url]
+verify_jwt = true
+[functions.admin-users]
+verify_jwt = true
