@@ -7,5 +7,5 @@
 // ─────────────────────────────────────────────────────────────────────
 window.FINEDU_CONFIG = {
   supabaseUrl: 'https://fctuioarvgviysknuakq.supabase.co',
-  supabaseAnonKey: 'sb_publishable_...ceo ključ koji si kopirao...',
+  supabaseAnonKey: 'sb_publishable_n4nszRUMYxbseYQ6pSGacA_s2kdGRo4',
 };
