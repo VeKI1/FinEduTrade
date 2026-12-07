@@ -1,11 +1,14 @@
 # Minimalna konfiguracija za Supabase CLI (deploy Edge funkcija).
 project_id = "finedutrade"
 
+# Funkcije same proveravaju korisnika (auth.getUser), pa provera na ulazu nije potrebna.
+# To je obavezno uz nove Supabase ključeve (sb_publishable_/sb_secret_).
+
 [functions.ai-chat]
-verify_jwt = true
+verify_jwt = false
 [functions.index-lesson]
-verify_jwt = true
+verify_jwt = false
 [functions.video-url]
-verify_jwt = true
+verify_jwt = false
 [functions.admin-users]
-verify_jwt = true
+verify_jwt = false

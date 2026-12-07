@@ -23,7 +23,10 @@ export function json(req: Request, body: unknown, status = 200): Response {
 }
 
 export function serviceClient(): SupabaseClient {
-  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  // Novi Supabase ključevi (sb_secret_…) ili stari service_role — šta god projekat ima
+  const key = Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!key) throw new HttpError(503, 'Server nije podešen (nedostaje SUPABASE_SECRET_KEY).');
+  return createClient(Deno.env.get('SUPABASE_URL')!, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
