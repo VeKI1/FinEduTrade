@@ -6,6 +6,6 @@
 // NIKAD ne upisuj ovde service_role ključ ni OpenAI ključ.
 // ─────────────────────────────────────────────────────────────────────
 window.FINEDU_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://fctuioarvgviysknuakq.supabase.co',
+  supabaseAnonKey: 'sb_publishable_...ceo ključ koji si kopirao...',
 };
