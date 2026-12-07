@@ -7,6 +7,7 @@ interface AuthState {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  profileError: string;
   recovery: boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -19,12 +20,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileError, setProfileError] = useState('');
   const [recovery, setRecovery] = useState(() => new URLSearchParams(window.location.search).has('reset'));
 
   const loadProfile = useCallback(async (s: Session | null) => {
-    if (!s) { setProfile(null); return; }
-    const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).single();
-    setProfile((data as Profile) ?? null);
+    if (!s) { setProfile(null); setProfileError(''); return; }
+    try {
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', s.user.id).single();
+      if (error) throw error;
+      setProfile(data as Profile); setProfileError('');
+    } catch (e) {
+      setProfile(null);
+      setProfileError((e as { message?: string }).message || 'Profil nije učitan.');
+    }
   }, []);
 
   useEffect(() => {
@@ -50,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadProfile]);
 
   const value: AuthState = {
-    session, profile, loading, recovery,
+    session, profile, loading, profileError, recovery,
     refresh: () => loadProfile(session),
     signOut: async () => { await supabase.auth.signOut(); setProfile(null); },
     clearRecovery: () => setRecovery(false),

@@ -41,6 +41,7 @@ osim javnog `anon` ključa u koraku 6.
    `supabase/migrations/20261207000001_platforma.sql` → **Run**.
 4. Isto za `supabase/migrations/20261207000002_storage_i_kategorije.sql`.
    (Ovaj fajl pravi i 13 kategorija edukacija i 6 kategorija foruma iz specifikacije.)
+5. Isto za `supabase/migrations/20261207000003_dozvole.sql` (dozvole za Data API; novi Supabase projekti ih ne daju sami).
 
 ### 2. Podešavanje prijave (Authentication)
 

@@ -22,8 +22,18 @@ const TABS = [NAV[0], NAV[1], NAV[3], NAV[4], NAV[6]];
 
 /* ── Zaštita ruta ─────────────────────────────────── */
 export function RequireMember({ admin = false }: { admin?: boolean }) {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, profileError, refresh, signOut } = useAuth();
   const loc = useLocation();
+  if (session && !profile && profileError) return (
+    <div className="center-screen" style={{ padding: 16 }}>
+      <div className="card card-lg stack" style={{ maxWidth: 460 }}>
+        <h2>Profil nije mogao da se učita</h2>
+        <p className="muted small">Baza je odgovorila: <span className="mono">{profileError}</span></p>
+        <div className="row row-wrap"><button className="btn btn-primary" onClick={refresh}>Pokušaj ponovo</button>
+          <button className="btn" onClick={signOut}>Odjavi se</button></div>
+      </div>
+    </div>
+  );
   if (loading || (session && !profile)) return <PageLoader />;
   if (!session) return <Navigate to="/prijava" replace state={{ from: loc.pathname + loc.search }} />;
   if (profile!.status === 'pending') return <Navigate to="/na-cekanju" replace />;
