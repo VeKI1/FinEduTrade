@@ -88,8 +88,8 @@ input::placeholder{color:#7d8a84}
       
     </nav>
     <div style="display:flex;gap:10px">
-      <a href="#" style="padding:10px 18px;border:1px solid #2a3631;border-radius:8px;font-size:14px;font-weight:600;color:#eef3f0">Prijava</a>
-      <a href="#" style="padding:10px 18px;background:#2fd35a;border-radius:8px;font-size:14px;font-weight:700;color:#04140a">Otvori nalog</a>
+      <a href="app/#/prijava" style="padding:10px 18px;border:1px solid #2a3631;border-radius:8px;font-size:14px;font-weight:600;color:#eef3f0">Prijava</a>
+      <a href="app/#/registracija" style="padding:10px 18px;background:#2fd35a;border-radius:8px;font-size:14px;font-weight:700;color:#04140a">Otvori nalog</a>
     </div>
     
   </div>
@@ -1330,8 +1330,8 @@ input::placeholder{color:#7d8a84}
       </sc-for>
     </nav></sc-if>
     <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px">
-      <a href="#" onClick="{{ openLogin }}" style="padding:10px 18px;border:1px solid #2a3631;border-radius:8px;font-size:14px;font-weight:600;color:#eef3f0" style-hover="border-color:#2fd35a">Prijava</a>
-      <a href="#" onClick="{{ openSignup }}" style="padding:10px 18px;background:#2fd35a;border-radius:8px;font-size:14px;font-weight:700;color:#04140a" style-hover="background:#4ae374;color:#04140a">Otvori nalog</a>
+      <a href="app/#/prijava" onClick="{{ openLogin }}" style="padding:10px 18px;border:1px solid #2a3631;border-radius:8px;font-size:14px;font-weight:600;color:#eef3f0" style-hover="border-color:#2fd35a">Prijava</a>
+      <a href="app/#/registracija" onClick="{{ openSignup }}" style="padding:10px 18px;background:#2fd35a;border-radius:8px;font-size:14px;font-weight:700;color:#04140a" style-hover="background:#4ae374;color:#04140a">Otvori nalog</a>
     </div></sc-if>
     <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ toggleMenu }}" aria-label="Meni" style="margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid #2a3631;background:transparent;color:#eef3f0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center">{{ menuIcon }}</button>
@@ -1347,8 +1347,8 @@ input::placeholder{color:#7d8a84}
         <button onClick="{{ setEN }}" style="min-width:52px;min-height:36px;background:{{ enBg }};color:{{ enFg }};border:0;border-radius:7px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer">EN</button>
       </div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
-        <a href="#" onClick="{{ openLogin }}" style="padding:13px;text-align:center;border:1px solid #2a3631;border-radius:9px;font-size:15px;font-weight:600;color:#eef3f0">Prijava</a>
-        <a href="#" onClick="{{ openSignup }}" style="padding:13px;text-align:center;background:#2fd35a;border-radius:9px;font-size:15px;font-weight:700;color:#04140a">Otvori nalog</a>
+        <a href="app/#/prijava" onClick="{{ openLogin }}" style="padding:13px;text-align:center;border:1px solid #2a3631;border-radius:9px;font-size:15px;font-weight:600;color:#eef3f0">Prijava</a>
+        <a href="app/#/registracija" onClick="{{ openSignup }}" style="padding:13px;text-align:center;background:#2fd35a;border-radius:9px;font-size:15px;font-weight:700;color:#04140a">Otvori nalog</a>
       </div>
     </div>
   </sc-if>
@@ -1974,7 +1974,7 @@ input::placeholder{color:#7d8a84}
           </div>
           <sc-if value="{{ hasAuthErr }}" hint-placeholder-val="{{ false }}"><div style="padding:11px 14px;border-radius:10px;background:rgba(240,70,74,0.1);border:1px solid rgba(240,70,74,0.4);color:#ff8a8d;font-size:13.5px">{{ authErr }}</div></sc-if>
           <button type="submit" style="width:100%;padding:15px;background:#2fd35a;border:0;border-radius:10px;color:#04140a;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer" style-hover="background:#4ae374">Prijavi se</button>
-          <p style="margin:0;text-align:center;font-size:14px;color:#93a39b">Nemaš nalog? <a href="#" onClick="{{ openSignup }}" style="color:#2fd35a;font-weight:700">Otvori nalog</a></p>
+          <p style="margin:0;text-align:center;font-size:14px;color:#93a39b">Nemaš nalog? <a href="app/#/registracija" onClick="{{ openSignup }}" style="color:#2fd35a;font-weight:700">Otvori nalog</a></p>
         </form>
       </sc-if>
 
@@ -1999,7 +1999,7 @@ input::placeholder{color:#7d8a84}
           <label style="display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.5;color:#c9d4cf;cursor:pointer"><input type="checkbox" name="terms" style="width:17px;height:17px;margin-top:2px;flex-shrink:0;accent-color:#2fd35a"></input><span>Imam 18+ godina i prihvatam <a href="#uslovi" onClick="{{ openTerms }}" style="color:#2fd35a">uslove korišćenja</a> i <a href="#privatnost" onClick="{{ openPrivacy }}" style="color:#2fd35a">politiku privatnosti</a>.</span></label>
           <sc-if value="{{ hasAuthErr }}" hint-placeholder-val="{{ false }}"><div style="padding:11px 14px;border-radius:10px;background:rgba(240,70,74,0.1);border:1px solid rgba(240,70,74,0.4);color:#ff8a8d;font-size:13.5px">{{ authErr }}</div></sc-if>
           <button type="submit" style="width:100%;padding:15px;background:#2fd35a;border:0;border-radius:10px;color:#04140a;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer" style-hover="background:#4ae374">Otvori nalog</button>
-          <p style="margin:0;text-align:center;font-size:14px;color:#93a39b">Već imaš nalog? <a href="#" onClick="{{ openLogin }}" style="color:#2fd35a;font-weight:700">Prijavi se</a></p>
+          <p style="margin:0;text-align:center;font-size:14px;color:#93a39b">Već imaš nalog? <a href="app/#/prijava" onClick="{{ openLogin }}" style="color:#2fd35a;font-weight:700">Prijavi se</a></p>
         </form>
       </sc-if>
     </sc-if>
@@ -2416,8 +2416,8 @@ class Component extends DCLogic {
       enBg: this.state.lang === 'en' ? '#2fd35a' : 'transparent', enFg: this.state.lang === 'en' ? '#04140a' : '#93a39b',
       authOpen: !!this.state.auth, authDone: this.state.authDone, authForm: !this.state.authDone,
       isLogin: this.state.auth === 'login', isSignup: this.state.auth === 'signup',
-      openLogin: ev => { if (ev) ev.preventDefault(); this.openAuth('login'); },
-      openSignup: ev => { if (ev) ev.preventDefault(); this.openAuth('signup'); },
+      openLogin: ev => { if (ev) ev.preventDefault(); window.location.href = 'app/#/prijava'; },
+      openSignup: ev => { if (ev) ev.preventDefault(); window.location.href = 'app/#/registracija'; },
       closeAuth: () => this.setState({ auth: null }),
       tabLoginBg: this.state.auth === 'login' ? '#2fd35a' : 'transparent', tabLoginFg: this.state.auth === 'login' ? '#04140a' : '#c9d4cf',
       tabSignBg: this.state.auth === 'signup' ? '#2fd35a' : 'transparent', tabSignFg: this.state.auth === 'signup' ? '#04140a' : '#c9d4cf',
