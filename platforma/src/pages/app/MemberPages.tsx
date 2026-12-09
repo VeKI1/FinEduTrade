@@ -2,19 +2,21 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { errMsg, supabase } from '../../lib/supabase';
 import { useAuth, useMe } from '../../lib/auth';
-import { loadProgressMap, useCategories } from '../../lib/data';
-import { LESSON_LIST_FIELDS, type LessonListItem, type Notification, type Progress as P } from '../../lib/types';
+import { loadProgressMap, loadSections, useCategories } from '../../lib/data';
+import { LESSON_LIST_FIELDS, type LessonListItem, type Notification, type Progress as P, type SectionState } from '../../lib/types';
 import { ago, date, plural } from '../../lib/format';
 import { LessonCard } from '../../components/LessonCard';
 import { Alert, Avatar, Empty, Progress, Spinner, useToast } from '../../components/ui';
-import { IconBell, IconBookmark, IconGrid } from '../../components/icons';
+import { IconBell, IconBookmark, IconCheck, IconGrid, IconLock } from '../../components/icons';
 import { useNotifications } from '../../components/Layout';
 import Library from './Library';
 
 export function Categories() {
   const { categories, loading } = useCategories();
   const [counts, setCounts] = useState<Map<string, { total: number; done: number }>>(new Map());
+  const [sections, setSections] = useState<Map<string, SectionState>>(new Map());
   useEffect(() => {
+    loadSections().then(setSections);
     (async () => {
       const [{ data }, progress] = await Promise.all([
         supabase.from('lessons').select('id, category_id').eq('is_published', true), loadProgressMap(),
@@ -32,15 +34,19 @@ export function Categories() {
   if (loading) return <div className="center-screen"><Spinner /></div>;
   return (
     <div className="page">
-      <div className="page-head"><div><span className="kicker">Kategorije</span><h1 style={{ marginTop: 6 }}>Učenje po temama</h1>
-        <p>Od osnova tradinga do psihologije — izaberi temu i prati napredak.</p></div></div>
-      {categories.length === 0 ? <div className="card"><Empty icon={<IconGrid />} title="Još nema kategorija" /></div> : (
+      <div className="page-head"><div><span className="kicker">Sekcije</span><h1 style={{ marginTop: 6 }}>Program po sekcijama</h1>
+        <p>Sekcije idu redom: sledeća se otključava kad završiš sve videe iz prethodne.</p></div></div>
+      {counts.size === 0 ? <div className="card"><Empty icon={<IconGrid />} title="Još nema sekcija sa videima" /></div> : (
         <div className="grid grid-cards stagger">
-          {categories.map((c, i) => {
+          {categories.filter((c) => (counts.get(c.id)?.total ?? 0) > 0).map((c, i) => {
             const n = counts.get(c.id) ?? { total: 0, done: 0 };
+            const locked = sections.get(c.id)?.unlocked === false;
+            const done = n.total > 0 && n.done >= n.total;
             return (
-              <Link key={c.id} to={`/kategorije/${c.slug}`} className="card card-link stack" style={{ gap: 10 }}>
-                <span className="mono green small">{String(i + 1).padStart(2, '0')}</span>
+              <Link key={c.id} to={`/kategorije/${c.slug}`} className="card card-link stack" style={{ gap: 10, opacity: locked ? 0.6 : 1 }}>
+                <span className="spread"><span className="mono green small">{String(i + 1).padStart(2, '0')}</span>
+                  {locked ? <span className="badge"><IconLock width={12} height={12} />Zaključano</span>
+                    : done ? <span className="badge badge-green"><IconCheck width={12} height={12} />Završeno</span> : null}</span>
                 <h3 style={{ fontSize: 17 }}>{c.name}</h3>
                 <p className="muted small grow">{c.description}</p>
                 <div className="spread dim small"><span>{n.total} {plural(n.total, 'edukacija', 'edukacije', 'edukacija')}</span>{n.total > 0 && <span>{n.done}/{n.total}</span>}</div>

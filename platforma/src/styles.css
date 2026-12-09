@@ -332,3 +332,18 @@ mark { background: rgba(47, 211, 90, .25); color: var(--text); border-radius: 3p
 /* Naslov + dugmad: na uskom ekranu dugmad prelaze u novi red umesto da gnječe naslov */
 .spread > .grow { flex: 1 1 300px; }
 @media (max-width: 960px) { .table td { white-space: nowrap; } }
+
+/* ── Sekcije i zaključane lekcije ───────────────────── */
+.lesson-card.locked .thumb > :not(.lock-overlay):not(.duration):not(.lesson-num) { filter: grayscale(1) brightness(.45); }
+.lesson-card.locked h3, .lesson-card.locked p { color: var(--dim); }
+.lock-overlay { position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; border-radius: 50%; background: rgba(7, 9, 10, .8);
+  border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.lesson-num { position: absolute; left: 10px; bottom: 10px; padding: 2px 7px; border-radius: 6px; background: rgba(7, 9, 10, .82); font-size: 12px; color: var(--green); }
+.section-block { display: flex; flex-direction: column; gap: 16px; }
+.section-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.section-no { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: var(--mono);
+  font-weight: 600; background: var(--green-soft); color: var(--green); border: 1px solid rgba(47, 211, 90, .3); }
+.section-block.is-locked .section-no { background: var(--surface-2); color: var(--dim); border-color: var(--line-2); }
+.section-block.is-done .section-no { background: var(--green); color: var(--green-ink); }
+.section-progress { min-width: 140px; display: flex; flex-direction: column; gap: 6px; text-align: right; }
+@media (max-width: 640px) { .section-head { grid-template-columns: auto minmax(0, 1fr); } .section-progress { grid-column: 1 / -1; text-align: left; } }

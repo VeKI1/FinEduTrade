@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Category, LessonListItem, Progress as P } from '../lib/types';
 import { formatTime, date } from '../lib/format';
 import { Progress } from './ui';
-import { IconCheck, IconPlay } from './icons';
+import { IconCheck, IconLock, IconPlay } from './icons';
 
 export function Thumb({ lesson, category }: { lesson: LessonListItem; category?: Category }) {
   if (lesson.thumbnail_url) return <img src={lesson.thumbnail_url} alt="" loading="lazy" width={640} height={360} />;
@@ -20,13 +20,15 @@ export function Thumb({ lesson, category }: { lesson: LessonListItem; category?:
   );
 }
 
-export function LessonCard({ lesson, category, progress }: { lesson: LessonListItem; category?: Category; progress?: P }) {
+export function LessonCard({ lesson, category, progress, locked = false, index }: { lesson: LessonListItem; category?: Category; progress?: P; locked?: boolean; index?: number }) {
   const pct = progress?.completed ? 100 : progress && lesson.duration_sec ? (progress.position_sec / lesson.duration_sec) * 100 : 0;
   return (
-    <Link to={`/edukacije/${lesson.slug}`} className="card card-link lesson-card">
+    <Link to={`/edukacije/${lesson.slug}`} className={`card card-link lesson-card ${locked ? 'locked' : ''}`} aria-label={locked ? `${lesson.title} (zaključano)` : undefined}>
       <div className="thumb">
         <Thumb lesson={lesson} category={category} />
         <span className="play" aria-hidden="true"><IconPlay width={18} height={18} /></span>
+        {locked && <span className="lock-overlay" aria-hidden="true"><IconLock width={22} height={22} /></span>}
+        {index !== undefined && <span className="lesson-num mono">{String(index).padStart(2, '0')}</span>}
         {lesson.duration_sec > 0 && <span className="duration">{formatTime(lesson.duration_sec)}</span>}
         {progress?.completed && <span className="badge badge-green done"><IconCheck width={13} height={13} /> Završeno</span>}
       </div>

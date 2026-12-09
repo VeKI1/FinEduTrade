@@ -4,7 +4,7 @@ import { callFunction, errMsg, supabase } from '../../lib/supabase';
 import { useMe } from '../../lib/auth';
 import { useCategories } from '../../lib/data';
 import { date, formatTime, parseTime, plural, slugify } from '../../lib/format';
-import type { Lesson } from '../../lib/types';
+import { LESSON_FIELDS, type Lesson } from '../../lib/types';
 import { chunkSegments, parseChapters, parseTranscript } from '../../../../supabase/functions/_shared/transcript.ts';
 import { Alert, Confirm, Empty, Spinner, useToast } from '../../components/ui';
 import { IconBack, IconPlay, IconPlus, IconSearch } from '../../components/icons';
@@ -25,8 +25,8 @@ export function AdminLessons() {
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState('');
   const [del, setDel] = useState<Lesson | null>(null);
-  const load = () => supabase.from('lessons').select('id, title, slug, category_id, is_published, published_at, duration_sec, index_status, index_error, updated_at')
-    .order('updated_at', { ascending: false }).then(({ data }) => setRows((data as Lesson[]) ?? []));
+  const load = () => supabase.from('lessons').select('id, title, slug, category_id, position, is_published, published_at, duration_sec, index_status, index_error, updated_at')
+    .order('position').then(({ data }) => setRows((data as Lesson[]) ?? []));
   useEffect(() => { load(); }, []);
 
   const reindex = async (l: Lesson) => {
@@ -35,7 +35,9 @@ export function AdminLessons() {
     catch (e) { toast((e as Error).message, 'error'); }
     setBusyId(''); load();
   };
-  const shown = (rows ?? []).filter((l) => l.title.toLowerCase().includes(q.toLowerCase()));
+  const order = (id: string | null): number => (id ? byId.get(id)?.sort_order ?? 1e9 : 1e9);
+  const shown = (rows ?? []).filter((l) => l.title.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => order(a.category_id) - order(b.category_id) || a.position - b.position);
 
   return (
     <div className="stack">
@@ -51,12 +53,12 @@ export function AdminLessons() {
       ) : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Naslov</th><th>Kategorija</th><th>Status</th><th>AI</th><th>Trajanje</th><th>Izmenjeno</th><th><span className="sr-only">Akcije</span></th></tr></thead>
+            <thead><tr><th>Naslov</th><th>Sekcija · #</th><th>Status</th><th>AI</th><th>Trajanje</th><th>Izmenjeno</th><th><span className="sr-only">Akcije</span></th></tr></thead>
             <tbody>
               {shown.map((l) => (
                 <tr key={l.id}>
                   <td style={{ fontWeight: 600, minWidth: 220 }}><Link to={`/admin/edukacije/${l.id}`}>{l.title}</Link></td>
-                  <td className="muted">{byId.get(l.category_id ?? '')?.name ?? '—'}</td>
+                  <td className="muted">{byId.get(l.category_id ?? '')?.name ?? '—'} <span className="mono dim">#{l.position}</span></td>
                   <td>{l.is_published ? <span className="badge badge-green">Objavljeno</span> : <span className="badge badge-amber">Nacrt</span>}</td>
                   <td><span className={`badge ${IDX[l.index_status][1]}`} title={l.index_error ?? ''}>{IDX[l.index_status][0]}</span></td>
                   <td className="mono small">{formatTime(l.duration_sec)}</td>
@@ -81,7 +83,7 @@ export function AdminLessons() {
   );
 }
 
-const empty: Partial<Lesson> = { title: '', slug: '', description: '', category_id: null, video_provider: 'bunny', video_id: '', video_url: '', thumbnail_url: '', duration_sec: 0, transcript: '', chapters: [], is_published: false };
+const empty: Partial<Lesson> = { title: '', slug: '', description: '', category_id: null, video_provider: 'bunny', video_id: '', video_url: '', thumbnail_url: '', duration_sec: 0, position: 1, transcript: '', chapters: [], is_published: false };
 
 export function LessonEditor() {
   const { id } = useParams();
@@ -100,8 +102,12 @@ export function LessonEditor() {
 
   useEffect(() => {
     if (isNew) return;
-    supabase.from('lessons').select('*').eq('id', id).single().then(({ data }) => {
-      const x = data as Lesson;
+    Promise.all([
+      supabase.from('lessons').select(LESSON_FIELDS).eq('id', id).single(),
+      supabase.rpc('admin_lesson_video', { p_lesson: id }),
+    ]).then(([{ data }, { data: v }]) => {
+      const video = ((v as { video_id: string | null; video_url: string | null }[]) ?? [])[0];
+      const x = { ...(data as unknown as Lesson), video_id: video?.video_id ?? '', video_url: video?.video_url ?? '' };
       setL(x);
       setChaptersText(x.chapters.map((c) => `${formatTime(c.t)} ${c.label}`).join('\n'));
       setDurText(x.duration_sec ? formatTime(x.duration_sec) : '');
@@ -132,15 +138,15 @@ export function LessonEditor() {
     const row = {
       title: l.title!.trim(), slug, description: (l.description ?? '').trim(), category_id: l.category_id || null,
       video_provider: l.video_provider, video_id: l.video_id?.trim() || null, video_url: l.video_url?.trim() || null,
-      thumbnail_url: l.thumbnail_url?.trim() || null, duration_sec: duration, transcript: l.transcript ?? '',
+      thumbnail_url: l.thumbnail_url?.trim() || null, duration_sec: duration, position: Math.max(0, Math.round(Number(l.position) || 0)), transcript: l.transcript ?? '',
       chapters: parseChapters(chaptersText), is_published: !!l.is_published,
     };
     setBusy(true); setErr(''); setStatus('Čuvam…');
     const res = isNew
-      ? await supabase.from('lessons').insert({ ...row, created_by: me.id }).select('*').single()
-      : await supabase.from('lessons').update(row).eq('id', id).select('*').single();
+      ? await supabase.from('lessons').insert({ ...row, created_by: me.id }).select(LESSON_FIELDS).single()
+      : await supabase.from('lessons').update(row).eq('id', id).select(LESSON_FIELDS).single();
     if (res.error) { setBusy(false); setStatus(''); return setErr(errMsg(res.error)); }
-    const saved = res.data as Lesson;
+    const saved = res.data as unknown as Lesson;
     // Automatsko indeksiranje za AI kad se transkript promeni
     if (saved.index_status === 'pending') {
       setStatus('AI indeksira transkript…');
@@ -170,11 +176,14 @@ export function LessonEditor() {
           <label className="field"><span>URL naziv (slug)</span>
             <input className="input mono" value={l.slug} maxLength={80} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value }); }} />
             <span className="hint">Adresa: …/app/#/edukacije/{slugify(l.slug || l.title || '') || '…'}</span></label>
-          <label className="field"><span>Kategorija</span>
+          <label className="field"><span>Sekcija (kategorija)</span>
             <select className="select" value={l.category_id ?? ''} onChange={(e) => set({ category_id: e.target.value || null })}>
-              <option value="">Bez kategorije</option>
+              <option value="">Bez sekcije (uvek otključano)</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select></label>
+          <label className="field"><span>Redosled u sekciji</span>
+            <input className="input mono" type="number" min={0} value={l.position ?? 0} onChange={(e) => set({ position: Number(e.target.value) })} />
+            <span className="hint">1 = prvi video u sekciji, 2 = drugi…</span></label>
         </div>
         <label className="field"><span>Opis</span><textarea className="textarea" value={l.description} maxLength={2000} onChange={(e) => set({ description: e.target.value })} /></label>
       </section>

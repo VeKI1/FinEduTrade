@@ -149,7 +149,7 @@ reset role;
 -- 9. Gost (anon)
 select set_config('request.jwt.claim.sub', '', false); set role anon;
 select pg_temp.check((select count(*) from categories) = 13, 'gost vidi nazive kategorija');
-select pg_temp.check((select count(*) from lessons) = 0, 'gost nema pristup edukacijama');
+select pg_temp.expect_error($$select count(*) from lessons$$, 'gost nema pristup edukacijama');
 reset role;
 
 -- 10. Server (service_role): vektorska pretraga

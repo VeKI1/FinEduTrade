@@ -20,6 +20,9 @@ Deno.serve(handler(async (req) => {
 
   const { data: l } = await db.from('lessons').select('id, is_published, video_provider, video_id, video_url').eq('id', lesson_id).single();
   if (!l || (!l.is_published && me.role !== 'admin')) throw new HttpError(404, 'Edukacija ne postoji.');
+  const { data: unlocked, error: lockErr } = await db.rpc('lesson_unlocked', { p_lesson: l.id, p_user: me.id });
+  if (lockErr) throw lockErr;
+  if (!unlocked) throw new HttpError(403, 'Ova sekcija je još zaključana. Prvo završi sve videe iz prethodne sekcije.');
 
   if (l.video_provider === 'bunny') {
     const lib = Deno.env.get('BUNNY_LIBRARY_ID'), key = Deno.env.get('BUNNY_TOKEN_KEY');

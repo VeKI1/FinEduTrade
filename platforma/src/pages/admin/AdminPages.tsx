@@ -9,7 +9,7 @@ import { Alert, Avatar, Confirm, Empty, Spinner, useToast } from '../../componen
 import { IconUsers } from '../../components/icons';
 
 /* ── Okvir admin panela ───────────────────────────── */
-const TABS = [['/admin', 'Pregled'], ['/admin/edukacije', 'Edukacije'], ['/admin/kategorije', 'Kategorije'], ['/admin/korisnici', 'Korisnici'],
+const TABS = [['/admin', 'Pregled'], ['/admin/edukacije', 'Edukacije'], ['/admin/kategorije', 'Sekcije'], ['/admin/korisnici', 'Korisnici'],
   ['/admin/forum', 'Forum'], ['/admin/obavestenja', 'Obaveštenja'], ['/admin/ai', 'AI statistika']] as const;
 
 export function AdminLayout() {
@@ -193,7 +193,13 @@ function CategoryManager({ table, title, onChange }: { table: 'categories' | 'fo
   );
 }
 
-export const AdminCategories = () => <CategoryManager table="categories" title="Kategorije edukacija" onChange={invalidateCategories} />;
+export const AdminCategories = () => (
+  <div className="stack">
+    <p className="muted small">Kategorije su sekcije kursa. Redosled (manji broj = ranije) određuje kojim se redom sekcije otključavaju.
+      Sekcije bez objavljenih videa se ne prikazuju članovima.</p>
+    <CategoryManager table="categories" title="Sekcije (kategorije) edukacija" onChange={invalidateCategories} />
+  </div>
+);
 
 /* ── Forum ────────────────────────────────────────── */
 export function AdminForum() {

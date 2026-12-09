@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
-import type { Category, Progress } from './types';
+import type { Category, Progress, SectionState } from './types';
 
 let catCache: Category[] | null = null;
 export function invalidateCategories() { catCache = null; }
@@ -34,3 +34,13 @@ export async function toggleSaved(userId: string, lessonId: string, saved: boole
   const { error } = await q;
   if (error) throw error;
 }
+
+/** Stanje sekcija za prijavljenog člana (otključano / završeno). */
+export async function loadSections(): Promise<Map<string, SectionState>> {
+  const { data } = await supabase.rpc('my_sections');
+  return new Map(((data as SectionState[]) ?? []).map((s) => [s.category_id, s]));
+}
+
+/** Da li je lekcija zaključana (lekcije bez sekcije su uvek otvorene). */
+export const isLocked = (sections: Map<string, SectionState>, categoryId: string | null) =>
+  !!categoryId && sections.get(categoryId)?.unlocked === false;

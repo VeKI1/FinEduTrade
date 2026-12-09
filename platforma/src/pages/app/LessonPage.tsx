@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { errMsg, supabase } from '../../lib/supabase';
 import { useMe } from '../../lib/auth';
-import { toggleSaved, useCategories } from '../../lib/data';
-import { LESSON_LIST_FIELDS, type Lesson, type LessonListItem, type Progress } from '../../lib/types';
+import { isLocked, loadSections, toggleSaved, useCategories } from '../../lib/data';
+import { LESSON_FIELDS, LESSON_LIST_FIELDS, type Lesson, type LessonListItem, type Progress } from '../../lib/types';
 import { date, formatTime } from '../../lib/format';
 import { parseTranscript } from '../../../../supabase/functions/_shared/transcript.ts';
 import { VideoPlayer, type PlayerHandle } from '../../components/VideoPlayer';
 import { Empty, Spinner, useToast } from '../../components/ui';
-import { IconBack, IconBookmark, IconCheck, IconClock, IconSearch, IconSpark } from '../../components/icons';
+import { IconBack, IconBookmark, IconCheck, IconClock, IconLock, IconSearch, IconSpark } from '../../components/icons';
 
 function highlight(text: string, q: string) {
   if (q.length < 2) return text;
@@ -29,6 +29,7 @@ export default function LessonPage() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [saved, setSaved] = useState(false);
   const [related, setRelated] = useState<LessonListItem[]>([]);
+  const [locked, setLocked] = useState(false);
   const [tab, setTab] = useState<'teme' | 'transkript'>('teme');
   const [tq, setTq] = useState('');
   const lastSave = useRef(0);
@@ -38,17 +39,20 @@ export default function LessonPage() {
     let alive = true;
     setLesson(undefined);
     (async () => {
-      const { data } = await supabase.from('lessons').select('*').eq('slug', slug).maybeSingle();
+      const { data } = await supabase.from('lessons').select(LESSON_FIELDS).eq('slug', slug).maybeSingle();
       if (!alive) return;
       const l = data as Lesson | null;
+      if (!l) { setLesson(null); return; }
+      const secs = await loadSections();
+      if (!alive) return;
+      setLocked(isLocked(secs, l.category_id));
       setLesson(l);
-      if (!l) return;
       supabase.rpc('track_lesson_view', { p_lesson: l.id }).then(() => {});
       const [{ data: p }, { data: s }, { data: rel }] = await Promise.all([
         supabase.from('lesson_progress').select('*').eq('lesson_id', l.id).maybeSingle(),
         supabase.from('saved_lessons').select('lesson_id').eq('lesson_id', l.id).maybeSingle(),
         l.category_id
-          ? supabase.from('lessons').select(LESSON_LIST_FIELDS).eq('category_id', l.category_id).eq('is_published', true).neq('id', l.id).limit(4)
+          ? supabase.from('lessons').select(LESSON_LIST_FIELDS).eq('category_id', l.category_id).eq('is_published', true).neq('id', l.id).order('position').limit(4)
           : Promise.resolve({ data: [] }),
       ]);
       if (!alive) return;
@@ -101,8 +105,17 @@ export default function LessonPage() {
 
       <div className="lesson-layout">
         <div className="stack-lg">
-          <VideoPlayer ref={player} lessonId={lesson.id} startAt={startAt} onTime={onTime}
-            onEnded={() => { if (!progress?.completed) setCompleted(true); }} />
+          {locked ? (
+            <div className="player"><div className="player-msg">
+              <IconLock width={30} height={30} />
+              <h2 style={{ color: 'var(--text)' }}>Ova sekcija je zaključana</h2>
+              <p>Prvo završi sve videe iz prethodne sekcije — tada se ova automatski otključava.</p>
+              <Link to="/edukacije" className="btn btn-primary" style={{ marginTop: 6 }}>Nazad na program</Link>
+            </div></div>
+          ) : (
+            <VideoPlayer ref={player} lessonId={lesson.id} startAt={startAt} onTime={onTime}
+              onEnded={() => { if (!progress?.completed) setCompleted(true); }} />
+          )}
           <div className="stack">
             <div className="spread" style={{ alignItems: 'flex-start' }}>
               <div className="grow">
@@ -114,21 +127,21 @@ export default function LessonPage() {
                   <span>Objavljeno {date(lesson.published_at)}</span>
                 </div>
               </div>
-              <div className="row row-wrap">
+              {!locked && <div className="row row-wrap">
                 <button className="btn" aria-pressed={saved} onClick={onSave}>
                   <IconBookmark width={16} height={16} fill={saved ? 'currentColor' : 'none'} />{saved ? 'Sačuvano' : 'Sačuvaj'}
                 </button>
                 <button className={`btn ${progress?.completed ? '' : 'btn-primary'}`} onClick={() => setCompleted(!progress?.completed)}>
                   <IconCheck width={16} height={16} />{progress?.completed ? 'Završeno' : 'Označi kao završeno'}
                 </button>
-              </div>
+              </div>}
             </div>
             {lesson.description && <p className="muted" style={{ whiteSpace: 'pre-wrap', maxWidth: 760 }}>{lesson.description}</p>}
             {startAt > 0 && <p className="alert alert-ok small">Video kreće od <strong className="mono">{formatTime(startAt)}</strong> — deo koji je preporučio AI asistent.</p>}
           </div>
         </div>
 
-        <aside className="card" style={{ padding: 0, position: 'sticky', top: 80 }}>
+        {!locked && <aside className="card" style={{ padding: 0, position: 'sticky', top: 80 }}>
           <div className="tabs" role="tablist" style={{ padding: '0 12px', marginBottom: 0 }}>
             <button role="tab" aria-selected={tab === 'teme'} onClick={() => setTab('teme')}>Važne teme</button>
             <button role="tab" aria-selected={tab === 'transkript'} onClick={() => setTab('transkript')}>Transkript</button>
@@ -168,7 +181,7 @@ export default function LessonPage() {
               <IconSpark width={15} height={15} />Pitaj AI o ovoj temi
             </Link>
           </div>
-        </aside>
+        </aside>}
       </div>
 
       {related.length > 0 && (
