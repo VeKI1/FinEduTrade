@@ -352,3 +352,8 @@ mark { background: rgba(47, 211, 90, .25); color: var(--text); border-radius: 3p
 :root { color-scheme: dark; }
 .tabs, .chips { scrollbar-width: none; -ms-overflow-style: none; }
 .tabs::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+
+/* Oznaka „Završeno“ na slici: puna zelena, uvek čitljiva */
+.thumb .done { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 700; font-size: 12.5px;
+  padding: 4px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); z-index: 2; }
+.thumb .done svg { stroke-width: 2.6; }
