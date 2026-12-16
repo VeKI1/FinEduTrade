@@ -53,7 +53,7 @@ export default function LessonPage() {
         supabase.from('saved_lessons').select('lesson_id').eq('lesson_id', l.id).maybeSingle(),
         l.category_id
           ? supabase.from('lessons').select(LESSON_LIST_FIELDS).eq('category_id', l.category_id).eq('is_published', true)
-              .gt('position', l.position).order('position').limit(4)
+              .gt('position', l.position).order('position').limit(1)
           : Promise.resolve({ data: [] }),
       ]);
       if (!alive) return;
