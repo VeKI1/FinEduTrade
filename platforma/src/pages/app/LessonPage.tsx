@@ -7,6 +7,7 @@ import { LESSON_FIELDS, LESSON_LIST_FIELDS, type Lesson, type LessonListItem, ty
 import { date, formatTime } from '../../lib/format';
 import { parseTranscript } from '../../../../supabase/functions/_shared/transcript.ts';
 import { VideoPlayer, type PlayerHandle } from '../../components/VideoPlayer';
+import { LessonCard } from '../../components/LessonCard';
 import { Empty, Spinner, useToast } from '../../components/ui';
 import { IconBack, IconBookmark, IconCheck, IconClock, IconLock, IconSearch, IconSpark } from '../../components/icons';
 
@@ -28,7 +29,7 @@ export default function LessonPage() {
   const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [saved, setSaved] = useState(false);
-  const [related, setRelated] = useState<LessonListItem[]>([]);
+  const [next, setNext] = useState<{ lesson: LessonListItem; locked: boolean } | null>(null);
   const [locked, setLocked] = useState(false);
   const [tab, setTab] = useState<'teme' | 'transkript'>('teme');
   const [tq, setTq] = useState('');
@@ -48,15 +49,23 @@ export default function LessonPage() {
       setLocked(isLocked(secs, l.category_id));
       setLesson(l);
       supabase.rpc('track_lesson_view', { p_lesson: l.id }).then(() => {});
-      const [{ data: p }, { data: s }, { data: rel }] = await Promise.all([
+      const [{ data: p }, { data: s }, { data: all }, { data: cats }] = await Promise.all([
         supabase.from('lesson_progress').select('*').eq('lesson_id', l.id).maybeSingle(),
         supabase.from('saved_lessons').select('lesson_id').eq('lesson_id', l.id).maybeSingle(),
-        l.category_id
-          ? supabase.from('lessons').select(LESSON_LIST_FIELDS).eq('category_id', l.category_id).eq('is_published', true).neq('id', l.id).order('position').limit(4)
-          : Promise.resolve({ data: [] }),
+        supabase.from('lessons').select(LESSON_LIST_FIELDS).eq('is_published', true),
+        supabase.from('categories').select('id, sort_order'),
       ]);
       if (!alive) return;
-      setProgress(p as Progress | null); setSaved(!!s); setRelated((rel as LessonListItem[]) ?? []);
+      setProgress(p as Progress | null); setSaved(!!s);
+      // Naredni video po redu kursa: sekcija (redosled), pa redosled u sekciji
+      const order = new Map(((cats ?? []) as { id: string; sort_order: number }[]).map((c) => [c.id, c.sort_order]));
+      const rank = (x: LessonListItem) => (x.category_id ? order.get(x.category_id) ?? 1e9 : 2e9);
+      const list = ((all as LessonListItem[]) ?? []).sort((a, b) =>
+        rank(a) - rank(b) || (a.category_id ?? '').localeCompare(b.category_id ?? '') || a.position - b.position
+        || (a.published_at ?? '').localeCompare(b.published_at ?? ''));
+      const i = list.findIndex((x) => x.id === l.id);
+      const n = i >= 0 ? list[i + 1] : undefined;
+      setNext(n ? { lesson: n, locked: isLocked(secs, n.category_id) } : null);
     })();
     return () => { alive = false; };
   }, [slug]);
@@ -184,16 +193,11 @@ export default function LessonPage() {
         </aside>}
       </div>
 
-      {related.length > 0 && (
-        <section className="stack">
-          <h2>Još iz kategorije {cat?.name}</h2>
-          <div className="grid grid-cards">
-            {related.map((r) => (
-              <Link key={r.id} to={`/edukacije/${r.slug}`} className="card card-link stack" style={{ gap: 6 }}>
-                <h3>{r.title}</h3><span className="dim small mono">{formatTime(r.duration_sec)}</span>
-              </Link>
-            ))}
-          </div>
+      {next && (
+        <section className="stack" style={{ maxWidth: 420 }}>
+          <h2>Naredni video</h2>
+          <LessonCard lesson={next.lesson} category={byId.get(next.lesson.category_id ?? '')} locked={next.locked} />
+          {next.locked && <p className="dim small">Otključava se kad završiš sve videe iz ove sekcije.</p>}
         </section>
       )}
     </div>
