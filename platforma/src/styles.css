@@ -347,3 +347,8 @@ mark { background: rgba(47, 211, 90, .25); color: var(--text); border-radius: 3p
 .section-block.is-done .section-no { background: var(--green); color: var(--green-ink); }
 .section-progress { min-width: 140px; display: flex; flex-direction: column; gap: 6px; text-align: right; }
 @media (max-width: 640px) { .section-head { grid-template-columns: auto minmax(0, 1fr); } .section-progress { grid-column: 1 / -1; text-align: left; } }
+
+/* Bez bele trake za pomeranje (Windows) kod menija i filtera; ostale trake tamne */
+:root { color-scheme: dark; }
+.tabs, .chips { scrollbar-width: none; -ms-overflow-style: none; }
+.tabs::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
