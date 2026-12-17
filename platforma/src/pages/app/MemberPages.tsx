@@ -49,7 +49,7 @@ export function Categories() {
                     : done ? <span className="badge badge-green"><IconCheck width={12} height={12} />Završeno</span> : null}</span>
                 <h3 style={{ fontSize: 17 }}>{c.name}</h3>
                 <p className="muted small grow">{c.description}</p>
-                <div className="spread dim small"><span>{n.total} {plural(n.total, 'edukacija', 'edukacije', 'edukacija')}</span>{n.total > 0 && <span>{n.done}/{n.total}</span>}</div>
+                <div className="spread dim small"><span>{n.total} {plural(n.total, 'video', 'videa', 'videa')}</span>{n.total > 0 && <span><strong className={n.done ? 'green' : ''}>{Math.round((n.done / n.total) * 100)}%</strong> · {n.done}/{n.total}</span>}</div>
                 <Progress value={n.total ? (n.done / n.total) * 100 : 0} label={`Završeno u kategoriji ${c.name}`} />
               </Link>
             );

@@ -22,6 +22,12 @@ function SectionBlock({ no, category, lessons, state, prevName, progress }: {
   const done = state ? state.done : lessons.filter((l) => progress.get(l.id)?.completed).length;
   const total = state ? state.total : lessons.length;
   const finished = total > 0 && done >= total;
+  // Procenat: završeni videi = 100%, započeti po odgledanom delu
+  const pct = finished ? 100 : lessons.length === 0 ? 0 : Math.round(lessons.reduce((sum, l) => {
+    const p = progress.get(l.id);
+    if (p?.completed) return sum + 100;
+    return sum + (p && l.duration_sec ? Math.min(99, (p.position_sec / l.duration_sec) * 100) : 0);
+  }, 0) / lessons.length);
   return (
     <section className={`section-block ${locked ? 'is-locked' : ''} ${finished ? 'is-done' : ''}`} aria-labelledby={`sec-${category.id}`}>
       <div className="section-head">
@@ -34,8 +40,10 @@ function SectionBlock({ no, category, lessons, state, prevName, progress }: {
           ) : category.description ? <p className="muted small" style={{ marginTop: 4 }}>{category.description}</p> : null}
         </div>
         <div className="section-progress">
-          <span className="small dim">{finished ? 'Završeno' : `${done} od ${total} ${plural(total, 'video', 'videa', 'videa')}`}</span>
-          <Progress value={total ? (done / total) * 100 : 0} label={`Napredak u sekciji ${category.name}`} />
+          <span className="small dim">{finished
+            ? <><strong className="green">Završeno</strong> · 100%</>
+            : <><strong className={pct > 0 ? 'green' : ''}>{pct}%</strong> · {done} od {total} {plural(total, 'video', 'videa', 'videa')}</>}</span>
+          <Progress value={pct} label={`Napredak u sekciji ${category.name}`} />
         </div>
       </div>
       <div className="grid grid-cards stagger">
