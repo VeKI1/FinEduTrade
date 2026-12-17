@@ -363,3 +363,12 @@ mark { background: rgba(47, 211, 90, .25); color: var(--text); border-radius: 3p
   color: var(--green); font-weight: 700; font-size: 12.5px; padding: 4px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
 .thumb-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .18); z-index: 2; }
 .thumb-bar i { display: block; height: 100%; background: var(--green); }
+
+/* „Novo“ i nastavak gledanja na kartici */
+.thumb .new-badge { position: absolute; right: 10px; top: 10px; z-index: 2; background: var(--green); border-color: var(--green); color: var(--green-ink);
+  font-weight: 800; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
+.thumb .resume { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px; background: var(--green); color: var(--green-ink); font-weight: 700; font-size: 14px; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .6); transition: transform .25s var(--ease); }
+.card-link:hover .thumb .resume { transform: translate(-50%, -50%) scale(1.05); }
+.resume-btn { box-shadow: 0 6px 20px rgba(47, 211, 90, .25); }

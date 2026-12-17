@@ -21,12 +21,17 @@ export function Thumb({ lesson, category }: { lesson: LessonListItem; category?:
 
 export function LessonCard({ lesson, category, progress, locked = false, index }: { lesson: LessonListItem; category?: Category; progress?: P; locked?: boolean; index?: number }) {
   const pct = progress?.completed ? 100 : progress && lesson.duration_sec ? Math.min(99, (progress.position_sec / lesson.duration_sec) * 100) : 0;
-  const watched = !progress?.completed && pct >= 1;
+  const watched = !progress?.completed && pct >= 1 && !locked;
+  const isNew = !progress && !locked && !!lesson.published_at && Date.now() - new Date(lesson.published_at).getTime() < 7 * 864e5;
+  const href = `/edukacije/${lesson.slug}${watched ? `?t=${progress!.position_sec}` : ''}`;
   return (
-    <Link to={`/edukacije/${lesson.slug}`} className={`card card-link lesson-card ${locked ? 'locked' : ''}`} aria-label={locked ? `${lesson.title} (zaključano)` : undefined}>
+    <Link to={href} className={`card card-link lesson-card ${locked ? 'locked' : ''}`} aria-label={locked ? `${lesson.title} (zaključano)` : undefined}>
       <div className="thumb">
         <Thumb lesson={lesson} category={category} />
-        <span className="play" aria-hidden="true"><IconPlay width={18} height={18} /></span>
+        {watched ? (
+          <span className="resume" aria-hidden="true"><IconPlay width={14} height={14} fill="currentColor" />Nastavi od {formatTime(progress!.position_sec)}</span>
+        ) : <span className="play" aria-hidden="true"><IconPlay width={18} height={18} /></span>}
+        {isNew && <span className="badge new-badge">Novo</span>}
         {locked && <span className="lock-overlay" aria-hidden="true"><IconLock width={22} height={22} /></span>}
         {index !== undefined && <span className="lesson-num mono">{String(index).padStart(2, '0')}</span>}
         {lesson.duration_sec > 0 && <span className="duration">{formatTime(lesson.duration_sec)}</span>}
@@ -38,7 +43,7 @@ export function LessonCard({ lesson, category, progress, locked = false, index }
         {category && lesson.thumbnail_url && <span className="kicker" style={{ fontSize: 11 }}>{category.name}</span>}
         <h3>{lesson.title}</h3>
         {lesson.description && <p className="muted small" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{lesson.description}</p>}
-        {watched && <span className="sr-only">Odgledano {Math.round(pct)}%</span>}
+        {watched && <span className="sr-only">Odgledano {Math.round(pct)}%, nastavi od {formatTime(progress!.position_sec)}</span>}
         <div className="lesson-meta">
           <span>{date(lesson.published_at)}</span>
           {!lesson.is_published && <span className="badge badge-amber">Nacrt</span>}

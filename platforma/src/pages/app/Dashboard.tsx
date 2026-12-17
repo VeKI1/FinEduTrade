@@ -81,6 +81,9 @@ export default function Dashboard() {
               <h3>{resume.title}</h3>
               <Progress value={resume.duration_sec ? (resumeP.position_sec / resume.duration_sec) * 100 : 0} label="Odgledano" />
               <span className="dim small mono">{formatTime(resumeP.position_sec)} / {formatTime(resume.duration_sec)}</span>
+              <span className="btn btn-primary btn-sm resume-btn" style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+                <IconPlay width={14} height={14} fill="currentColor" />Nastavi gledanje od {formatTime(resumeP.position_sec)}
+              </span>
             </div>
           </Link>
         ) : (

@@ -90,6 +90,12 @@ export default function Library({ fixedCategory }: { fixedCategory?: string }) {
     }
   });
 
+  // Poslednji započet (nezavršen) video — za dugme „Nastavi gledanje“
+  const resume = (lessons ?? [])
+    .map((l) => ({ l, p: progress.get(l.id) }))
+    .filter((x): x is { l: LessonListItem; p: P } => !!x.p && !x.p.completed && x.p.position_sec > 5 && !isLocked(sections, x.l.category_id))
+    .sort((a, b) => b.p.last_viewed_at.localeCompare(a.p.last_viewed_at))[0];
+
   // Program po sekcijama: prikazuje se kad nema pretrage ni filtera
   const programView = !dq.trim() && filter === 'sve' && (!cat || !!fixedCategory);
   const sectionList = categories
@@ -109,6 +115,11 @@ export default function Library({ fixedCategory }: { fixedCategory?: string }) {
           <h1 style={{ marginTop: 6 }}>{fixed ? fixed.name : 'Video edukacije'}</h1>
           <p>{fixed ? fixed.description : 'Idi redom kroz sekcije — sledeća se otključava kad završiš sve videe iz prethodne.'}</p>
         </div>
+        {resume && (
+          <Link to={`/edukacije/${resume.l.slug}?t=${resume.p.position_sec}`} className="btn btn-primary resume-btn">
+            <IconPlay width={16} height={16} fill="currentColor" />Nastavi gledanje: {resume.l.title.length > 32 ? resume.l.title.slice(0, 30) + '…' : resume.l.title}
+          </Link>
+        )}
       </div>
 
       <div className="stack" style={{ marginBottom: 24 }}>
