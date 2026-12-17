@@ -34,10 +34,12 @@ export default function LessonPage() {
   const [tq, setTq] = useState('');
   const lastSave = useRef(0);
   const position = useRef(startAt);
+  const autoDone = useRef(false); // automatsko „završeno“ samo jednom po otvaranju
 
   useEffect(() => {
     let alive = true;
     setLesson(undefined);
+    autoDone.current = false;
     (async () => {
       const { data } = await supabase.from('lessons').select(LESSON_FIELDS).eq('slug', slug).maybeSingle();
       if (!alive) return;
@@ -80,6 +82,12 @@ export default function LessonPage() {
 
   const onTime = (sec: number) => {
     position.current = sec;
+    // Odgledano 80% → lekcija se automatski označava kao završena
+    if (!autoDone.current && !progress?.completed && lesson.duration_sec > 0 && sec >= lesson.duration_sec * 0.8) {
+      autoDone.current = true;
+      setCompleted(true);
+      return;
+    }
     if (Date.now() - lastSave.current > 15_000) {
       lastSave.current = Date.now();
       supabase.rpc('save_lesson_progress', { p_lesson: lesson.id, p_position: Math.floor(sec) });
@@ -115,7 +123,7 @@ export default function LessonPage() {
             </div></div>
           ) : (
             <VideoPlayer ref={player} lessonId={lesson.id} startAt={startAt} onTime={onTime}
-              onEnded={() => { if (!progress?.completed) setCompleted(true); }} />
+              onEnded={() => { if (!progress?.completed && !autoDone.current) { autoDone.current = true; setCompleted(true); } }} />
           )}
           <div className="stack">
             <div className="spread" style={{ alignItems: 'flex-start' }}>
