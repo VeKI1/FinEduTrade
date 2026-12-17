@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Category, LessonListItem, Progress as P } from '../lib/types';
 import { formatTime, date } from '../lib/format';
-import { Progress } from './ui';
 import { IconCheck, IconLock, IconPlay } from './icons';
 
 export function Thumb({ lesson, category }: { lesson: LessonListItem; category?: Category }) {
@@ -21,7 +20,8 @@ export function Thumb({ lesson, category }: { lesson: LessonListItem; category?:
 }
 
 export function LessonCard({ lesson, category, progress, locked = false, index }: { lesson: LessonListItem; category?: Category; progress?: P; locked?: boolean; index?: number }) {
-  const pct = progress?.completed ? 100 : progress && lesson.duration_sec ? (progress.position_sec / lesson.duration_sec) * 100 : 0;
+  const pct = progress?.completed ? 100 : progress && lesson.duration_sec ? Math.min(99, (progress.position_sec / lesson.duration_sec) * 100) : 0;
+  const watched = !progress?.completed && pct >= 1;
   return (
     <Link to={`/edukacije/${lesson.slug}`} className={`card card-link lesson-card ${locked ? 'locked' : ''}`} aria-label={locked ? `${lesson.title} (zaključano)` : undefined}>
       <div className="thumb">
@@ -31,12 +31,14 @@ export function LessonCard({ lesson, category, progress, locked = false, index }
         {index !== undefined && <span className="lesson-num mono">{String(index).padStart(2, '0')}</span>}
         {lesson.duration_sec > 0 && <span className="duration">{formatTime(lesson.duration_sec)}</span>}
         {progress?.completed && <span className="badge badge-green done"><IconCheck width={13} height={13} /> Završeno</span>}
+        {watched && <span className="badge watched">{Math.round(pct)}% odgledano</span>}
+        {watched && <span className="thumb-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>}
       </div>
       <div className="lesson-body">
         {category && lesson.thumbnail_url && <span className="kicker" style={{ fontSize: 11 }}>{category.name}</span>}
         <h3>{lesson.title}</h3>
         {lesson.description && <p className="muted small" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{lesson.description}</p>}
-        {pct > 0 && !progress?.completed && <Progress value={pct} label="Odgledano" />}
+        {watched && <span className="sr-only">Odgledano {Math.round(pct)}%</span>}
         <div className="lesson-meta">
           <span>{date(lesson.published_at)}</span>
           {!lesson.is_published && <span className="badge badge-amber">Nacrt</span>}

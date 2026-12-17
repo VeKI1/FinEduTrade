@@ -357,3 +357,9 @@ mark { background: rgba(47, 211, 90, .25); color: var(--text); border-radius: 3p
 .thumb .done { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 700; font-size: 12.5px;
   padding: 4px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); z-index: 2; }
 .thumb .done svg { stroke-width: 2.6; }
+
+/* Odgledanost videa na kartici */
+.thumb .watched { position: absolute; left: 10px; top: 10px; z-index: 2; background: rgba(7, 9, 10, .88); border-color: rgba(47, 211, 90, .6);
+  color: var(--green); font-weight: 700; font-size: 12.5px; padding: 4px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
+.thumb-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .18); z-index: 2; }
+.thumb-bar i { display: block; height: 100%; background: var(--green); }

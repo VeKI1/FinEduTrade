@@ -126,6 +126,9 @@ export default function LessonPage() {
                   {cat && <span className="badge">{cat.name}</span>}
                   <span className="row" style={{ gap: 5 }}><IconClock width={15} height={15} />{formatTime(lesson.duration_sec)} min</span>
                   <span>Objavljeno {date(lesson.published_at)}</span>
+                  {progress?.completed ? <span className="green">✓ Završeno</span>
+                    : progress && lesson.duration_sec > 0 && progress.position_sec >= lesson.duration_sec / 100
+                      ? <span className="green">Odgledano {Math.min(99, Math.round((progress.position_sec / lesson.duration_sec) * 100))}%</span> : null}
                 </div>
               </div>
               {!locked && <div className="row row-wrap">
